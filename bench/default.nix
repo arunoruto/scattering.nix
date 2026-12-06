@@ -47,4 +47,11 @@ in
       -S_out mueller.h5 -J_out jones.h5 > fastmm2.log
     files="mueller.h5"
   '';
+
+  bench-fastmm2-nofma = bench "fastmm2-nofma" [ packages.fastmm2-nofma ] ''
+    python ${./geometry.py} ${./frac_agg.pos}
+    FaSTMM2 -geometry_file geometry.h5 -k 1.0 -N_theta 181 -N_phi 2 -N_ave 0 \
+      -S_out mueller.h5 -J_out jones.h5 > fastmm2.log
+    files="mueller.h5"
+  '';
 }

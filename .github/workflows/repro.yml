@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]  # nixpkgs 26.11 dropped x86_64-darwin
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -25,12 +25,12 @@ jobs:
           echo "$sys | $cpu" | tee machine.txt
       - name: Benchmarks (sandboxed, single thread)
         run: |
-          for b in adda adda-estimate mstm fastmm2; do
+          for b in adda adda-estimate mstm fastmm2 fastmm2-nofma; do
             nix build -L ".#checks.$SYS.bench-$b" -o "result-$b" || echo "bench-$b failed" >> failed.txt
           done
       - name: Binary hashes (same store path = same build recipe; narHash = same bytes)
         run: |
-          for p in adda adda-estimate mstm-serial fastmm2; do
+          for p in adda adda-estimate mstm-serial fastmm2 fastmm2-nofma; do
             out=$(nix build --no-link --print-out-paths ".#$p") && echo "$p $(basename $out) $(nix hash path $out)"
           done | tee binaries.txt
       - name: Repeated runs on one machine (20x each)
@@ -58,11 +58,11 @@ jobs:
       - name: Summary
         run: |
           {
-            echo "| machine | adda | adda-estimate | mstm | fastmm2 |"
-            echo "|---|---|---|---|---|"
+            echo "| machine | adda | adda-estimate | mstm | fastmm2 | fastmm2-nofma |"
+            echo "|---|---|---|---|---|---|"
             for d in bench-*/; do
               row="| $(cat $d/machine.txt 2>/dev/null) |"
-              for b in adda adda-estimate mstm fastmm2; do
+              for b in adda adda-estimate mstm fastmm2 fastmm2-nofma; do
                 row="$row \`$(awk -v b=$b '$1==b {print substr($2,1,12)}' $d/sha256.txt 2>/dev/null)\` |"
               done
               echo "$row"

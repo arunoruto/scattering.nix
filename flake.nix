@@ -9,21 +9,30 @@
       systems = [
         "x86_64-linux"
         "aarch64-linux"
-        "x86_64-darwin"
         "aarch64-darwin"
       ];
       forAll = f: nixpkgs.lib.genAttrs systems (s: f nixpkgs.legacyPackages.${s});
     in
     {
       packages = forAll (pkgs: rec {
-        adda = pkgs.callPackage ./pkgs/adda.nix { };
+        # clang build segfaults on Apple silicon; try GCC there.
+        adda = pkgs.callPackage ./pkgs/adda.nix {
+          stdenv = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.gccStdenv else pkgs.stdenv;
+        };
         adda-mpi = adda.override { target = "mpi"; };
         adda-ocl = adda.override { target = "ocl"; };
         adda-estimate = adda.override { fftwPlanner = "FFTW_ESTIMATE"; };
         mstm = pkgs.callPackage ./pkgs/mstm.nix { };
         mstm-serial = mstm.override { enableMPI = false; };
         fastmm2 = pkgs.callPackage ./pkgs/fastmm2.nix { };
+        # No fused multiply-add contraction: does ARM then match x86 bit for bit?
+        fastmm2-nofma = fastmm2.overrideAttrs { NIX_CFLAGS_COMPILE = "-ffp-contract=off"; };
         python = pkgs.python3.withPackages (ps: [ ps.h5py ps.numpy ]);
+        # The abstract and poster are built like the codes: pinned typst, pinned fonts.
+        abstract = pkgs.runCommand "els2027-abstract.pdf" { nativeBuildInputs = [ pkgs.typst ]; } ''
+          export TYPST_FONT_PATHS=${pkgs.texlivePackages.ebgaramond.tex}/fonts/opentype:${pkgs.carlito}/share/fonts
+          typst compile ${./abstract}/abstract.typ $out
+        '';
         default = adda;
       });
 
