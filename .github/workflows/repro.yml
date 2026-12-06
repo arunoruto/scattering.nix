@@ -1,0 +1,70 @@
+name: reproducibility
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v16
+        with:
+          name: arunoruto
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - name: Machine
+        run: |
+          sys=$(nix eval --raw --impure --expr builtins.currentSystem)
+          cpu=$( (lscpu 2>/dev/null | sed -n 's/^Model name: *//p'; sysctl -n machdep.cpu.brand_string 2>/dev/null) | head -1)
+          echo "SYS=$sys" >> "$GITHUB_ENV"
+          echo "$sys | $cpu" | tee machine.txt
+      - name: Benchmarks (sandboxed, single thread)
+        run: |
+          for b in adda adda-estimate mstm fastmm2; do
+            nix build -L ".#checks.$SYS.bench-$b" -o "result-$b" || echo "bench-$b failed" >> failed.txt
+          done
+      - name: Binary hashes (same store path = same build recipe; narHash = same bytes)
+        run: |
+          for p in adda adda-estimate mstm-serial fastmm2; do
+            out=$(nix build --no-link --print-out-paths ".#$p") && echo "$p $(basename $out) $(nix hash path $out)"
+          done | tee binaries.txt
+      - name: Repeated runs on one machine (20x each)
+        run: |
+          for v in adda adda-estimate; do echo "== $v"; bench/repeat.sh $v 20; done | tee repeat.txt
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p out
+          cp machine.txt binaries.txt repeat.txt out/ 2>/dev/null || true
+          for r in result-*; do [ -e "$r/sha256.txt" ] && cp "$r/digest.txt" "out/${r#result-}.digest" && echo "${r#result-} $(cat $r/sha256.txt)"; done | tee out/sha256.txt
+          cat failed.txt 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.runner }}
+          path: out/
+
+  table:
+    needs: bench
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+      - name: Summary
+        run: |
+          {
+            echo "| machine | adda | adda-estimate | mstm | fastmm2 |"
+            echo "|---|---|---|---|---|"
+            for d in bench-*/; do
+              row="| $(cat $d/machine.txt 2>/dev/null) |"
+              for b in adda adda-estimate mstm fastmm2; do
+                row="$row \`$(awk -v b=$b '$1==b {print substr($2,1,12)}' $d/sha256.txt 2>/dev/null)\` |"
+              done
+              echo "$row"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
