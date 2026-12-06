@@ -27,12 +27,28 @@
         fastmm2 = pkgs.callPackage ./pkgs/fastmm2.nix { };
         # No fused multiply-add contraction: does ARM then match x86 bit for bit?
         fastmm2-nofma = fastmm2.overrideAttrs { NIX_CFLAGS_COMPILE = "-ffp-contract=off"; };
+        # libgfortran's matmul picks AVX2/AVX-512 kernels on Intel and avx128_fma3 on AMD.
+        # Route matmul through (OpenBLAS) zgemm instead: does AMD then match Intel?
+        fastmm2-extblas = fastmm2.overrideAttrs {
+          NIX_CFLAGS_COMPILE = "-fexternal-blas -fblas-matmul-limit=1";
+        };
         python = pkgs.python3.withPackages (ps: [ ps.h5py ps.numpy ]);
         # The abstract and poster are built like the codes: pinned typst, pinned fonts.
         abstract = pkgs.runCommand "els2027-abstract.pdf" { nativeBuildInputs = [ pkgs.typst ]; } ''
           export TYPST_FONT_PATHS=${pkgs.texlivePackages.ebgaramond.tex}/fonts/opentype:${pkgs.carlito}/share/fonts
           typst compile ${./abstract}/abstract.typ $out
         '';
+        poster =
+          pkgs.runCommand "els2027-poster.pdf"
+            {
+              nativeBuildInputs = [
+                (pkgs.typst.withPackages (p: [ p.tiaoma p.lilaq p.fletcher ]))
+              ];
+            }
+            ''
+              export TYPST_FONT_PATHS=${pkgs.texlivePackages.ebgaramond.tex}/fonts/opentype:${pkgs.carlito}/share/fonts:${pkgs.dejavu_fonts}/share/fonts
+              typst compile --root ${./.} ${./.}/poster/poster.typ $out
+            '';
         default = adda;
       });
 
