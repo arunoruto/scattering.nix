@@ -15,10 +15,8 @@
     in
     {
       packages = forAll (pkgs: rec {
-        # clang build segfaults on Apple silicon; try GCC there.
-        adda = pkgs.callPackage ./pkgs/adda.nix {
-          stdenv = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.gccStdenv else pkgs.stdenv;
-        };
+        # Segfaults in the D-matrix FFT on Apple silicon (clang and GCC builds alike).
+        adda = pkgs.callPackage ./pkgs/adda.nix { };
         adda-mpi = adda.override { target = "mpi"; };
         adda-ocl = adda.override { target = "ocl"; };
         adda-estimate = adda.override { fftwPlanner = "FFTW_ESTIMATE"; };
