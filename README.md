@@ -37,3 +37,12 @@ bench/repeat.sh adda 20                                # distinct digests in 20 
 
 CI runs them on four GitHub machines (`.github/workflows/repro.yml`); results
 from other machines are in `results/`.
+
+## Abstract and poster
+
+Both are Typst documents built with pinned fonts and packages:
+
+```sh
+nix build .#abstract   # ELS XXII abstract (abstract/abstract.typ)
+nix build .#poster     # A0 poster (poster/poster.typ, numbers in poster/data.typ)
+```
