@@ -15,6 +15,8 @@
   # so two runs can pick different ones and differ in the last bits.
   # FFTW_ESTIMATE picks by heuristics only: same plan, same numbers.
   fftwPlanner ? "FFTW_MEASURE",
+  # extra ADDA make OPTIONS, e.g. [ "DEBUG" ] or [ "FFT_TEMPERTON" ]
+  extraOptions ? [ ],
   # target ? "mpi",
   # target ? "ocl",
 }:
@@ -30,7 +32,7 @@ let
       throw "Unknown target: ${target}";
   options = builtins.concatStringsSep " " (
     # OCL_BLAS needs clblas, which nixpkgs removed (unmaintained upstream)
-    [ "NO_GITHASH" ]
+    [ "NO_GITHASH" ] ++ extraOptions
   );
   flags = builtins.concatStringsSep " " (
     # create a list of name-value pairs for make flags
@@ -78,8 +80,18 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail "define PLAN_FFTW FFTW_MEASURE" "define PLAN_FFTW ${fftwPlanner}"
   '';
 
+  dontStrip = builtins.elem "DEBUG" extraOptions;
+
   preBuild = ''
     makeFlagsArray+=(${flags})
+  ''
+  # The Makefile hard-codes CC := gcc. On Darwin the gfortran wrapper puts a real GCC first
+  # on PATH, whose stack argument layout differs from Apple's arm64 ABI that clang (and thus
+  # FFTW) uses: fftw_plan_many_dft then reads sign=32, flags=0, returns NULL, and ADDA
+  # segfaults in the D-matrix FFT. Compile the C/C++ parts with the stdenv compiler instead.
+  + lib.optionalString stdenv.hostPlatform.isDarwin ''
+    makeFlagsArray+=(CC=$CC CCPP=$CXX)
+  '' + ''
     cd src/
   '';
 

@@ -15,7 +15,6 @@
     in
     {
       packages = forAll (pkgs: rec {
-        # Segfaults in the D-matrix FFT on Apple silicon (clang and GCC builds alike).
         adda = pkgs.callPackage ./pkgs/adda.nix { };
         adda-mpi = adda.override { target = "mpi"; };
         adda-ocl = adda.override { target = "ocl"; };
