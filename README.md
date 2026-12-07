@@ -45,7 +45,6 @@
         <li><a href="#develop-a-code-in-its-build-environment">Develop a code in its build environment</a></li>
         <li><a href="#on-a-cluster">On a cluster</a></li>
         <li><a href="#same-input-same-bits">Same input, same bits?</a></li>
-        <li><a href="#abstract-and-poster">Abstract and poster</a></li>
       </ul>
     </li>
     <li><a href="#contributing">Contributing</a></li>
@@ -77,7 +76,6 @@ The same recipe gives the same binary on every machine, for running a code and f
 * [![Fortran][Fortran-badge]][Fortran-url]
 * [![C][C-badge]][C-url]
 * [![Python][Python-badge]][Python-url]
-* [![Typst][Typst-badge]][Typst-url]
 * [![GitHub Actions][Actions-badge]][Actions-url]
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -165,15 +163,6 @@ bench/repeat.sh adda 20                                # distinct digests in 20 
 CI runs them on five GitHub runners, x86_64 and aarch64 Linux and an Apple M1 (`.github/workflows/repro.yml`);
 results from those and from other machines are in `results/`.
 
-### Abstract and poster
-
-Both are Typst documents built with pinned fonts and packages:
-
-```sh
-nix build .#abstract   # ELS XXII abstract (abstract/abstract.typ)
-nix build .#poster     # A0 poster (poster/poster.typ, numbers in poster/data.typ)
-```
-
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Contributing
@@ -219,7 +208,5 @@ Project Link: [https://github.com/arunoruto/scattering.nix](https://github.com/a
 [C-url]: https://en.cppreference.com/w/c
 [Python-badge]: https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white
 [Python-url]: https://www.python.org
-[Typst-badge]: https://img.shields.io/badge/Typst-239DAD?style=for-the-badge&logo=typst&logoColor=white
-[Typst-url]: https://typst.app
 [Actions-badge]: https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white
 [Actions-url]: https://github.com/arunoruto/scattering.nix/actions

@@ -1,5 +1,5 @@
 {
-  description = "Light-scattering codes with Nix: ADDA, MSTM, FaSTMM2 (ELS XXII poster)";
+  description = "Light-scattering codes with Nix: ADDA, MSTM, FaSTMM2";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -30,22 +30,6 @@
           NIX_CFLAGS_COMPILE = "-fexternal-blas -fblas-matmul-limit=1";
         };
         python = pkgs.python3.withPackages (ps: [ ps.h5py ps.numpy ]);
-        # The abstract and poster are built like the codes: pinned typst, pinned fonts.
-        abstract = pkgs.runCommand "els2027-abstract.pdf" { nativeBuildInputs = [ pkgs.typst ]; } ''
-          export TYPST_FONT_PATHS=${pkgs.texlivePackages.ebgaramond.tex}/fonts/opentype:${pkgs.carlito}/share/fonts
-          typst compile ${./abstract}/abstract.typ $out
-        '';
-        poster =
-          pkgs.runCommand "els2027-poster.pdf"
-            {
-              nativeBuildInputs = [
-                (pkgs.typst.withPackages (p: [ p.tiaoma p.lilaq p.fletcher ]))
-              ];
-            }
-            ''
-              export TYPST_FONT_PATHS=${pkgs.texlivePackages.ebgaramond.tex}/fonts/opentype:${pkgs.carlito}/share/fonts:${pkgs.dejavu_fonts}/share/fonts
-              typst compile --root ${./.} ${./.}/poster/poster.typ $out
-            '';
         default = adda;
       });
 
