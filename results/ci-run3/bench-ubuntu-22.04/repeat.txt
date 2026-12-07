@@ -1,0 +1,20 @@
+== adda
+      1 06d25418e54173fa
+      1 22c2a5dbd330e0a5
+      1 31677197167d916e
+      1 3454ac106dd148b8
+      1 36011dbb0be994c2
+      1 3aa0e21107cab358
+      2 422b39358cf5fdd1
+      1 49224c138bc0fab1
+      1 6303eb1727a17019
+      1 65c5962f9c0ecb20
+      2 75137985d1db0a8f
+      1 7a1138056d86463f
+      1 83e8b1685e64306d
+      1 86dd557c4d402f2c
+      2 b9ccdb23d72ce248
+      1 d5f789735fb609bf
+      1 ddd8e1ccd937e9f2
+== adda-estimate
+     20 6303eb1727a17019
