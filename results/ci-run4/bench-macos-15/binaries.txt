@@ -1,0 +1,6 @@
+adda kmmhcdl870fj7sgvfxxklbgmg4hyydl4-adda-1.5.0-alpha3-unstable-2026-03-30 sha256-vvXchQ5dIrEznGkCYP4Rn/jemHDwq67x8Sc5i2tPAFs=
+adda-estimate 4f4pwfr8bak4vpqlkw1n4mj04anr3zgh-adda-1.5.0-alpha3-unstable-2026-03-30 sha256-xGYdG7vo+xLd/ghx5lECdUDEoEx00WBN6iagYPWWAGU=
+mstm-serial riaa8s2npnnc5z0q4idfiz5y0ja7mkfj-mstm-4.0.0-unstable-2025-01-14 sha256-B/5qjUo1Ei9EMhIuAiODV84FoLwANyV2aytcF9WCAUs=
+fastmm2 3bnrz0yqhwp485mq9kzabl12zvbjf1c9-fastmm2-0-unstable-2026-11-13 sha256-U1x5u8MrS79Wwl/faiLzg+EcJd9/rlBIE3MZnowPXw8=
+fastmm2-nofma fbxdbkhg27wkqx2vfn8hbckl5qlk9knp-fastmm2-0-unstable-2026-11-13 sha256-i/bFSynVSPvkHnp+NBYNz/2t71uGwZXNs4jS7UPQ3n8=
+fastmm2-extblas r1sds6fq78hp3c60alwybpvw40bma2ik-fastmm2-0-unstable-2026-11-13 sha256-tooqSG1TKqODPGd2M+QGXP2Xej6HYkYMFNMat1+aV4Q=

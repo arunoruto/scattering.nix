@@ -1,0 +1,1 @@
+x86_64-linux | INTEL(R) XEON(R) PLATINUM 8573C
